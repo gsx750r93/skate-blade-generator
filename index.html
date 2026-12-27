@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Skate Blade Profile STL Generator (v7)</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --border: #334155;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-hover: #0284c7;
+  }
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body {
+    margin: 0;
+    padding: 14px;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    justify-content: center;
+  }
+  .container {
+    width: 100%;
+    max-width: 960px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  header h1 {
+    margin: 0;
+    font-size: 1.25rem;
+    letter-spacing: 0.3px;
+  }
+  .badge {
+    background: rgba(56, 189, 248, 0.15);
+    color: var(--accent);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+  }
+  .preview-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .preview-header span {
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .svg-wrap {
+    width: 100%;
+    background: #0b1120;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  label {
+    font-size: 0.78rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  input, select {
+    background: #0f172a;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 10px;
+    font-size: 0.95rem;
+    width: 100%;
+  }
+  input:focus, select:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+  .radii-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #0f172a;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 20px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    flex: 1;
+    min-width: 220px;
+  }
+  .btn-primary:hover {
+    background: var(--accent-hover);
+    color: #fff;
+  }
+  .stats {
+    font-size: 0.84rem;
+    color: var(--muted);
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 10px;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    display: inline-block;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>Hockey Skate Blade Profile STL Generator</h1>
+    <span class="badge">4.0 mm Gauge • 6 Lines (0.3 mm Edge Offset)</span>
+  </header>
+
+  <div class="card">
+    <div class="preview-header">
+      <div>
+        <strong>Template Profile Preview (1:1 True Scale)</strong>
+        <span id="curveSummary"> • 263 mm (6'-9'-11'-13') • Pivot -20 mm</span>
+      </div>
+    </div>
+    <div class="svg-wrap">
+      <svg id="previewSvg" viewBox="0 0 920 265" xmlns="http://www.w3.org/2000/svg"></svg>
+    </div>
+    <div class="legend">
+      <div class="legend-item"><span class="dot" style="background:#38bdf8;"></span> 3D Printed Gauge Block (4.0 mm Thick)</div>
+      <div class="legend-item"><span class="dot" style="background:#f59e0b;"></span> Engraved Pocket &amp; 6 Reference Lines (0.3 mm Above Edge)</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="grid">
+      <div class="field">
+        <label for="preset">Profile Preset</label>
+        <select id="preset" onchange="applyPreset()">
+          <option value="quad0" selected>Prosharp Quad 0 (6' - 9' - 11' - 13')</option>
+          <option value="quad05">Prosharp Quad 0.5 (6.5' - 9.5' - 11.5' - 13.5')</option>
+          <option value="quad1">Prosharp Quad 1 (7' - 10' - 12' - 14')</option>
+          <option value="quad2">Prosharp Quad 2 (8' - 11' - 13' - 15')</option>
+          <option value="zuperiorS">Prosharp Zuperior S (6' - 12' - 20')</option>
+          <option value="ellipse0">Prosharp Ellipse Zero (6' - 8.5' - 11' - 13.5')</option>
+          <option value="single10">Single Radius 10' (10' - 10' - 10' - 10')</option>
+          <option value="custom">Custom Quad Radii</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="bladeLength">Blade Size / Length (mm)</label>
+        <input type="number" id="bladeLength" value="263" min="180" max="320" step="1" oninput="syncPartMark(); updateAll();">
+      </div>
+
+      <div class="field">
+        <label for="pivotOffset">Pivot Offset (mm, - = Rearward)</label>
+        <input type="number" id="pivotOffset" value="-20" min="-60" max="60" step="1" oninput="syncPartMark(); updateAll();">
+      </div>
+    </div>
+
+    <div class="grid" style="margin-top: 12px;">
+      <div class="field" style="grid-column: span 2;">
+        <label>Quad Radii in Feet (Toe → Front-Mid → Heel-Mid → Heel)</label>
+        <div class="radii-row">
+          <input type="number" id="r1" value="6" step="0.5" min="3" max="30" title="Toe Radius (ft)" oninput="onManualRadius()">
+          <input type="number" id="r2" value="9" step="0.5" min="3" max="30" title="Front-Mid Radius (ft)" oninput="onManualRadius()">
+          <input type="number" id="r3" value="11" step="0.5" min="3" max="30" title="Heel-Mid Radius (ft)" oninput="onManualRadius()">
+          <input type="number" id="r4" value="13" step="0.5" min="3" max="30" title="Heel Radius (ft)" oninput="onManualRadius()">
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="partMark">Part Mark Engraving</label>
+        <input type="text" id="partMark" value="QUAD 0  6-9-11-13  263MM  -20MM" maxlength="38" oninput="updateAll();">
+      </div>
+    </div>
+  </div>
+
+  <div class="card actions">
+    <div class="stats" id="meshStats">Ready • 6 Reference Lines (H, R, P, C, R, T) • 0.3 mm Edge Offset</div>
+    <button type="button" class="btn-primary" onclick="downloadSTL()">Download Binary .STL File</button>
+  </div>
+</div>
+
+<script>
+const FT_TO_MM = 304.8;
+const FIXED_THICKNESS_MM = 4.0;
+const FIXED_LINE_OFFSET_MM = 0.3;
+
+const FONT = {
+  'Q': ["01110","10001","10001","10101","10010","01101"],
+  'U': ["10001","10001","10001","10001","10001","01110"],
+  'A': ["01110","10001","10001","11111","10001","10001"],
+  'D': ["11110","10001","10001","10001","10001","11110"],
+  '0': ["01110","10011","10101","11001","10001","01110"],
+  '1': ["00100","01100","00100","00100","00100","01110"],
+  '2': ["01110","10001","00010","00100","01000","11111"],
+  '3': ["11110","00001","01110","00001","00001","11110"],
+  '4': ["10010","10010","11111","00010","00010","00010"],
+  '5': ["11111","10000","11110","00001","00001","11110"],
+  '6': ["01110","10000","11110","10001","10001","01110"],
+  '7': ["11111","00001","00010","00100","01000","01000"],
+  '8': ["01110","10001","01110","10001","10001","01110"],
+  '9': ["01110","10001","10001","01111","00001","01110"],
+  '.': ["00000","00000","00000","00000","01100","01100"],
+  '-': ["00000","00000","11111","00000","00000","00000"],
+  'M': ["10001","11011","10101","10001","10001","10001"],
+  'P': ["11110","10001","10001","11110","10000","10000"],
+  'C': ["01110","10001","10000","10000","10001","01110"],
+  'R': ["11110","10001","10001","11110","10100","10010"],
+  'H': ["10001","10001","11111","10001","10001","10001"],
+  'T': ["11111","00100","00100","00100","00100","00100"],
+  'S': ["01111","10000","01110","00001","00001","11110"],
+  'Z': ["11111","00001","00010","00100","01000","11111"],
+  'E': ["11111","10000","11110","10000","10000","11111"],
+  'L': ["10000","10000","10000","10000","10000","11111"],
+  'I': ["01110","00100","00100","00100","00100","01110"],
+  ' ': ["00000","00000","00000","00000","00000","00000"]
+};
+
+const PRESETS = {
+  quad0:     { label: "QUAD 0",     radii: [6, 9, 11, 13],       offset: -20 },
+  quad05:    { label: "QUAD 0.5",   radii: [6.5, 9.5, 11.5, 13.5], offset: -20 },
+  quad1:     { label: "QUAD 1",     radii: [7, 10, 12, 14],      offset: -20 },
+  quad2:     { label: "QUAD 2",     radii: [8, 11, 13, 15],      offset: -20 },
+  zuperiorS: { label: "ZUPERIOR S", radii: [6, 12, 20, 20],      offset: -15 },
+  ellipse0:  { label: "ELLIPSE 0",  radii: [6, 8.5, 11, 13.5],   offset: -15 },
+  single10:  { label: "SINGLE 10",  radii: [10, 10, 10, 10],     offset: 0 }
+};
+
+function applyPreset() {
+  const key = document.getElementById('preset').value;
+  if (PRESETS[key]) {
+    const p = PRESETS[key];
+    document.getElementById('r1').value = p.radii[0];
+    document.getElementById('r2').value = p.radii[1];
+    document.getElementById('r3').value = p.radii[2];
+    document.getElementById('r4').value = p.radii[3];
+    document.getElementById('pivotOffset').value = p.offset;
+  }
+  syncPartMark();
+  updateAll();
+}
+
+function onManualRadius() {
+  document.getElementById('preset').value = 'custom';
+  syncPartMark();
+  updateAll();
+}
+
+function syncPartMark() {
+  const key = document.getElementById('preset').value;
+  const name = PRESETS[key] ? PRESETS[key].label : "CUSTOM";
+  const r1 = document.getElementById('r1').value;
+  const r2 = document.getElementById('r2').value;
+  const r3 = document.getElementById('r3').value;
+  const r4 = document.getElementById('r4').value;
+  const len = document.getElementById('bladeLength').value;
+  const off = parseFloat(document.getElementById('pivotOffset').value) || 0;
+  const offStr = off > 0 ? `+${off}MM` : `${off}MM`;
+  document.getElementById('partMark').value = `${name}  ${r1}-${r2}-${r3}-${r4}  ${len}MM  ${offStr}`;
+}
+
+function getParams() {
+  const length = Math.max(180, Math.min(320, parseFloat(document.getElementById('bladeLength').value) || 263));
+  const pivot = parseFloat(document.getElementById('pivotOffset').value) || 0;
+  const r1 = (parseFloat(document.getElementById('r1').value) || 6) * FT_TO_MM;
+  const r2 = (parseFloat(document.getElementById('r2').value) || 9) * FT_TO_MM;
+  const r3 = (parseFloat(document.getElementById('r3').value) || 11) * FT_TO_MM;
+  const r4 = (parseFloat(document.getElementById('r4').value) || 13) * FT_TO_MM;
+  const partMark = (document.getElementById('partMark').value || "").toUpperCase();
+
+  const scale = length / 263.0;
+  const tHeelMid = -75.0 * scale;
+  const tFrontMid = 55.0 * scale;
+  const endTick = Math.round((length / 2.0) - 1.5);
+
+  return {
+    length,
+    thickness: FIXED_THICKNESS_MM,
+    blockHeight: 30.0,
+    pivot,
+    lineOffset: FIXED_LINE_OFFSET_MM,
+    r1, r2, r3, r4,
+    tHeelMid,
+    tFrontMid,
+    endTick,
+    partMark
+  };
+}
+
+function evalCurveY(x, p) {
+  if (x >= p.pivot) {
+    if (x <= p.tFrontMid) {
+      const dx = x - p.pivot;
+      return p.r2 - Math.sqrt(Math.max(0, p.r2 * p.r2 - dx * dx));
+    } else {
+      const dx1 = p.tFrontMid - p.pivot;
+      const y1 = p.r2 - Math.sqrt(Math.max(0, p.r2 * p.r2 - dx1 * dx1));
+      const sinA = dx1 / p.r2;
+      const cosA = Math.sqrt(Math.max(0, 1 - sinA * sinA));
+      const xc = p.tFrontMid - p.r1 * sinA;
+      const yc = y1 + p.r1 * cosA;
+      const dx = x - xc;
+      return yc - Math.sqrt(Math.max(0, p.r1 * p.r1 - dx * dx));
+    }
+  } else {
+    if (x >= p.tHeelMid) {
+      const dx = p.pivot - x;
+      return p.r3 - Math.sqrt(Math.max(0, p.r3 * p.r3 - dx * dx));
+    } else {
+      const dx1 = p.pivot - p.tHeelMid;
+      const y1 = p.r3 - Math.sqrt(Math.max(0, p.r3 * p.r3 - dx1 * dx1));
+      const sinA = dx1 / p.r3;
+      const cosA = Math.sqrt(Math.max(0, 1 - sinA * sinA));
+      const xc = p.tHeelMid + p.r4 * sinA;
+      const yc = y1 + p.r4 * cosA;
+      const dx = xc - x;
+      return yc - Math.sqrt(Math.max(0, p.r4 * p.r4 - dx * dx));
+    }
+  }
+}
+
+function escapeXML(str) {
+  return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function renderSVG() {
+  const svg = document.getElementById('previewSvg');
+  const p = getParams();
+  const W = 920;
+  const H = 265;
+  const xMin = -p.length / 2.0;
+  const xMax = p.length / 2.0;
+
+  const padX = 75;
+  const scaleX = (W - padX * 2) / p.length;
+  const toX = (xMm) => Number((W / 2 + xMm * scaleX).toFixed(2));
+
+  const gaugeTopY = 34;
+  const scaleY = 6.4;
+  const toY = (yMm) => Number((gaugeTopY + (p.blockHeight - yMm) * scaleY).toFixed(2));
+
+  let out = `<defs>
+    <linearGradient id="gaugeGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1e3a8a" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#0e7490" stop-opacity="0.92"/>
+    </linearGradient>
+  </defs>`;
+
+  // Background grid lines
+  for (let gx = -120; gx <= 120; gx += 20) {
+    const cx = toX(gx);
+    out += `<line x1="${cx}" y1="12" x2="${cx}" y2="${H - 12}" stroke="#1e293b" stroke-width="1"/>`;
+  }
+
+  // Build bottom curve points at true 1:1 scale
+  const steps = 150;
+  const curvePts = [];
+  for (let i = 0; i <= steps; i++) {
+    const xm = xMin + (p.length * i) / steps;
+    curvePts.push([toX(xm), toY(evalCurveY(xm, p))]);
+  }
+
+  // 3D-Printed Gauge Template Block
+  const gaugePath = `M ${curvePts[0][0]} ${curvePts[0][1]} ` +
+    curvePts.slice(1).map(pt => `L ${pt[0]} ${pt[1]}`).join(' ') +
+    ` L ${toX(xMax)} ${toY(p.blockHeight)} L ${toX(xMin)} ${toY(p.blockHeight)} Z`;
+  out += `<path d="${gaugePath}" fill="url(#gaugeGrad)" stroke="#38bdf8" stroke-width="2.4"/>`;
+
+  // Heel / Toe end orientation labels
+  out += `<text x="${toX(xMin) - 10}" y="${toY(15)}" fill="#94a3b8" font-size="11" font-weight="bold" text-anchor="end">HEEL</text>`;
+  out += `<text x="${toX(xMax) + 10}" y="${toY(15)}" fill="#94a3b8" font-size="11" font-weight="bold" text-anchor="start">TOE</text>`;
+
+  // Part Mark Engraving across top flat zone
+  out += `<text x="${W / 2}" y="${toY(24.2)}" fill="#fbbf24" font-family="monospace" font-size="14" font-weight="bold" text-anchor="middle" letter-spacing="1">${escapeXML(p.partMark)}</text>`;
+
+  // ONLY the 6 Vertical Reference Lines (offset 0.3 mm above bottom curve)
+  const sixLines = [
+    { x: -p.endTick,  label: 'H', sub: `-${p.endTick}` },
+    { x: p.tHeelMid,  label: 'R', sub: `${p.tHeelMid.toFixed(0)}` },
+    { x: p.pivot,     label: 'P', sub: `${p.pivot}` },
+    { x: 0,           label: 'C', sub: '0' },
+    { x: p.tFrontMid, label: 'R', sub: `+${p.tFrontMid.toFixed(0)}` },
+    { x: p.endTick,   label: 'T', sub: `+${p.endTick}` }
+  ];
+
+  for (const item of sixLines) {
+    const cx = toX(item.x);
+    const yb = evalCurveY(item.x, p);
+    const yStart = toY(yb + p.lineOffset);
+    const yEnd = toY(13.0);
+
+    out += `<line x1="${cx}" y1="${yStart}" x2="${cx}" y2="${yEnd}" stroke="#f59e0b" stroke-width="2.4" stroke-linecap="square"/>`;
+    out += `<text x="${cx}" y="${yEnd - 6}" fill="#fbbf24" font-family="monospace" font-size="13" font-weight="bold" text-anchor="middle">${item.label}</text>`;
+    out += `<text x="${cx}" y="${toY(0) + 19}" fill="#94a3b8" font-size="10.5" text-anchor="middle">${item.sub}mm</text>`;
+  }
+
+  // Radius Zone Callouts along the bottom curve
+  const zones = [
+    { x: (-p.endTick + p.tHeelMid) / 2, txt: `${document.getElementById('r4').value}'` },
+    { x: (p.tHeelMid + p.pivot) / 2,    txt: `${document.getElementById('r3').value}'` },
+    { x: (p.pivot + p.tFrontMid) / 2,   txt: `${document.getElementById('r2').value}'` },
+    { x: (p.tFrontMid + p.endTick) / 2, txt: `${document.getElementById('r1').value}'` }
+  ];
+  for (const z of zones) {
+    const cy = toY(evalCurveY(z.x, p));
+    out += `<text x="${toX(z.x)}" y="${cy - 7}" fill="#bae6fd" font-size="12" font-weight="bold" text-anchor="middle">${escapeXML(z.txt)}</text>`;
+  }
+
+  svg.innerHTML = out;
+}
+
+function updateAll() {
+  const p = getParams();
+  const r1f = document.getElementById('r1').value;
+  const r2f = document.getElementById('r2').value;
+  const r3f = document.getElementById('r3').value;
+  const r4f = document.getElementById('r4').value;
+  document.getElementById('curveSummary').textContent =
+    ` • ${p.length} mm (${r1f}'-${r2f}'-${r3f}'-${r4f}') • Pivot ${p.pivot} mm`;
+  document.getElementById('meshStats').textContent =
+    `6 Reference Lines (H: -${p.endTick}, R: ${p.tHeelMid.toFixed(0)}, P: ${p.pivot}, C: 0, R: +${p.tFrontMid.toFixed(0)}, T: +${p.endTick} mm) • 0.3 mm Edge Offset`;
+  renderSVG();
+}
+
+function getMergedRects(text, xStart, yTop, pw, ph, gap) {
+  const out = [];
+  let curX = xStart;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    const glyph = FONT[ch] || FONT[' '];
+    for (let r = 0; r < 6; r++) {
+      const row = glyph[r];
+      let c = 0;
+      while (c < 5) {
+        if (row[c] === '1') {
+          let cEnd = c + 1;
+          while (cEnd < 5 && row[cEnd] === '1') cEnd++;
+          const rx0 = Number((curX + c * pw).toFixed(4));
+          const rx1 = Number((curX + cEnd * pw).toFixed(4));
+          const ry1 = Number((yTop - r * ph).toFixed(4));
+          const ry0 = Number((ry1 - ph).toFixed(4));
+          out.push([rx0, rx1, ry0, ry1]);
+          c = cEnd;
+        } else {
+          c++;
+        }
+      }
+    }
+    curX += 5 * pw + gap;
+  }
+  return out;
+}
+
+function buildBinarySTL() {
+  const p = getParams();
+  const xMin = -p.length / 2.0;
+  const xMax = p.length / 2.0;
+  const sixLinesX = [-p.endTick, p.tHeelMid, p.pivot, 0.0, p.tFrontMid, p.endTick];
+  const lineHalfW = 0.25;
+
+  const recessRects = [];
+  const lineTopY = 13.0;
+  for (const lx of sixLinesX) {
+    const ybHere = Math.max(evalCurveY(lx - lineHalfW, p), evalCurveY(lx + lineHalfW, p));
+    const y0Line = Number((ybHere + p.lineOffset).toFixed(4));
+    recessRects.push([Number((lx - lineHalfW).toFixed(4)), Number((lx + lineHalfW).toFixed(4)), y0Line, lineTopY]);
+  }
+
+  const pwT = 0.85, phT = 0.85, gapT = 1.0;
+  const titleW = p.partMark.length * (5 * pwT + gapT) - gapT;
+  recessRects.push(...getMergedRects(p.partMark, -titleW / 2.0, 27.5, pwT, phT, gapT));
+
+  const lineLabels = [
+    [-p.endTick, 'H'],
+    [p.tHeelMid, 'R'],
+    [p.pivot, 'P'],
+    [0.0, 'C'],
+    [p.tFrontMid, 'R'],
+    [p.endTick, 'T']
+  ];
+  const pwL = 0.65, phL = 0.65;
+  for (const [lx, label] of lineLabels) {
+    let lblX0 = lx - 2.5 * pwL;
+    if (lx < xMin + 6) lblX0 = lx - 0.5 * pwL;
+    else if (lx > xMax - 6) lblX0 = lx - 4.5 * pwL;
+    recessRects.push(...getMergedRects(label, lblX0, 18.4, pwL, phL, 0.5));
+  }
+
+  const xSet = new Set();
+  const steps = Math.ceil(p.length / 2.0);
+  for (let i = 0; i <= steps; i++) {
+    xSet.add(Number((xMin + (p.length * i) / steps).toFixed(4)));
+  }
+
+  let maxCurveY = 0;
+  for (const x of xSet) maxCurveY = Math.max(maxCurveY, evalCurveY(x, p));
+  const ySafe = Number((maxCurveY + p.lineOffset + 0.5).toFixed(4));
+
+  const ySet = new Set([ySafe, p.blockHeight]);
+  for (const [rx0, rx1, ry0, ry1] of recessRects) {
+    xSet.add(rx0);
+    xSet.add(rx1);
+    if (ry0 >= ySafe) ySet.add(ry0);
+    if (ry1 >= ySafe) ySet.add(ry1);
+  }
+
+  const xs = Array.from(xSet).sort((a, b) => a - b);
+  const ysAbove = Array.from(ySet).sort((a, b) => a - b);
+  const nx = xs.length - 1;
+  const nyTotal = 2 + ysAbove.length - 1;
+
+  const yGrid = Array.from({ length: nx + 1 }, () => new Float64Array(nyTotal + 1));
+  for (let ix = 0; ix <= nx; ix++) {
+    const x = xs[ix];
+    const yb = evalCurveY(x, p);
+    yGrid[ix][0] = yb;
+    yGrid[ix][1] = yb + p.lineOffset;
+    yGrid[ix][2] = ySafe;
+    for (let k = 1; k < ysAbove.length; k++) {
+      yGrid[ix][2 + k] = ysAbove[k];
+    }
+  }
+
+  const engraved = Array.from({ length: nx }, () => new Uint8Array(nyTotal));
+  for (let ix = 0; ix < nx; ix++) {
+    const xc = 0.5 * (xs[ix] + xs[ix + 1]);
+    for (let iy = 0; iy < nyTotal; iy++) {
+      const yc = 0.25 * (yGrid[ix][iy] + yGrid[ix][iy + 1] + yGrid[ix + 1][iy] + yGrid[ix + 1][iy + 1]);
+      for (let r = 0; r < recessRects.length; r++) {
+        const [rx0, rx1, ry0, ry1] = recessRects[r];
+        if (xc >= rx0 && xc <= rx1 && yc >= ry0 && yc <= ry1) {
+          engraved[ix][iy] = 1;
+          break;
+        }
+      }
+    }
+  }
+
+  const tris = [];
+  const zFront = p.thickness;
+  const zRecess = p.thickness - 0.55;
+  const zBack = 0.0;
+
+  const addQuad = (p1, p2, p3, p4) => {
+    tris.push(p1, p2, p3, p1, p3, p4);
+  };
+
+  for (let ix = 0; ix < nx; ix++) {
+    const x0 = xs[ix], x1 = xs[ix + 1];
+    for (let iy = 0; iy < nyTotal; iy++) {
+      const y00 = yGrid[ix][iy];
+      const y10 = yGrid[ix + 1][iy];
+      const y11 = yGrid[ix + 1][iy + 1];
+      const y01 = yGrid[ix][iy + 1];
+      const isEng = engraved[ix][iy] === 1;
+      const zf = isEng ? zRecess : zFront;
+
+      addQuad([x0, y00, zf], [x1, y10, zf], [x1, y11, zf], [x0, y01, zf]);
+
+      if (isEng) {
+        if (ix === 0 || engraved[ix - 1][iy] === 0)
+          addQuad([x0, y00, zFront], [x0, y00, zRecess], [x0, y01, zRecess], [x0, y01, zFront]);
+        if (ix === nx - 1 || engraved[ix + 1][iy] === 0)
+          addQuad([x1, y10, zRecess], [x1, y10, zFront], [x1, y11, zFront], [x1, y11, zRecess]);
+        if (iy === 0 || engraved[ix][iy - 1] === 0)
+          addQuad([x0, y00, zFront], [x1, y10, zFront], [x1, y10, zRecess], [x0, y00, zRecess]);
+        if (iy === nyTotal - 1 || engraved[ix][iy + 1] === 0)
+          addQuad([x0, y01, zRecess], [x1, y11, zRecess], [x1, y11, zFront], [x0, y01, zFront]);
+      }
+    }
+  }
+
+  for (let ix = 0; ix < nx; ix++) {
+    const x0 = xs[ix], x1 = xs[ix + 1];
+    const yb0 = yGrid[ix][0], yb1 = yGrid[ix + 1][0];
+    addQuad([x1, yb1, zBack], [x0, yb0, zBack], [x0, p.blockHeight, zBack], [x1, p.blockHeight, zBack]);
+    addQuad([x0, yb0, zBack], [x1, yb1, zBack], [x1, yb1, zFront], [x0, yb0, zFront]);
+    addQuad([x0, p.blockHeight, zFront], [x1, p.blockHeight, zFront], [x1, p.blockHeight, zBack], [x0, p.blockHeight, zBack]);
+  }
+
+  addQuad([xs[0], yGrid[0][0], zBack], [xs[0], yGrid[0][0], zFront], [xs[0], p.blockHeight, zFront], [xs[0], p.blockHeight, zBack]);
+  addQuad([xs[nx], yGrid[nx][0], zFront], [xs[nx], yGrid[nx][0], zBack], [xs[nx], p.blockHeight, zBack], [xs[nx], p.blockHeight, zFront]);
+
+  const triCount = tris.length / 3;
+  const buf = new ArrayBuffer(84 + triCount * 50);
+  const view = new DataView(buf);
+  const header = "Skate Blade Profile Template v7 (1:1 Preview, 0.3mm Offset)";
+  for (let i = 0; i < 80; i++) {
+    view.setUint8(i, i < header.length ? header.charCodeAt(i) : 0);
+  }
+  view.setUint32(80, triCount, true);
+
+  let offset = 84;
+  for (let t = 0; t < tris.length; t += 3) {
+    const p1 = tris[t], p2 = tris[t + 1], p3 = tris[t + 2];
+    const ux = p2[0] - p1[0], uy = p2[1] - p1[1], uz = p2[2] - p1[2];
+    const vx = p3[0] - p1[0], vy = p3[1] - p1[1], vz = p3[2] - p1[2];
+    let nxV = uy * vz - uz * vy;
+    let nyV = uz * vx - ux * vz;
+    let nzV = ux * vy - uy * vx;
+    const len = Math.hypot(nxV, nyV, nzV) || 1;
+    nxV /= len; nyV /= len; nzV /= len;
+
+    view.setFloat32(offset, nxV, true);
+    view.setFloat32(offset + 4, nyV, true);
+    view.setFloat32(offset + 8, nzV, true);
+    view.setFloat32(offset + 12, p1[0], true);
+    view.setFloat32(offset + 16, p1[1], true);
+    view.setFloat32(offset + 20, p1[2], true);
+    view.setFloat32(offset + 24, p2[0], true);
+    view.setFloat32(offset + 28, p2[1], true);
+    view.setFloat32(offset + 32, p2[2], true);
+    view.setFloat32(offset + 36, p3[0], true);
+    view.setFloat32(offset + 40, p3[1], true);
+    view.setFloat32(offset + 44, p3[2], true);
+    view.setUint16(offset + 48, 0, true);
+    offset += 50;
+  }
+
+  return { buffer: buf, triCount };
+}
+
+function downloadSTL() {
+  const { buffer, triCount } = buildBinarySTL();
+  const p = getParams();
+  const safeName = p.partMark.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'skate-profile-v7';
+  const filename = `${safeName}.stl`;
+
+  const blob = new Blob([buffer], { type: 'application/octet-stream' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+  document.getElementById('meshStats').textContent =
+    `Downloaded ${filename} (${triCount.toLocaleString()} triangles • ${(buffer.byteLength / 1024).toFixed(0)} KB)`;
+}
+
+updateAll();
+</script>
+</body>
+</html>
